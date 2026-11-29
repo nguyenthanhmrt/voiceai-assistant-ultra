@@ -2,8 +2,8 @@
 
 Trợ lý ảo trên Windows: điều khiển và tự động hóa máy tính bằng giọng nói tiếng Việt. Dùng **Tauri v2 (Rust) + React + TypeScript + TailwindCSS + Google Gemini**, giao diện kính lỏng (Liquid Glass), có GodMode, chạy được ở quyền cao nhất và có màn hình khóa khi khởi động Windows.
 
-🌐 **Website:** https://tiktoknguyenthanh952-svg.github.io/voiceai-assistant-ultra/
-⬇ **Tải bộ cài Windows:** [Releases](https://github.com/tiktoknguyenthanh952-svg/voiceai-assistant-ultra/releases/latest)
+🌐 **Website:** https://nguyenthanhmrt.github.io/voiceai-assistant-ultra/
+⬇ **Tải bộ cài Windows:** [Releases](https://github.com/nguyenthanhmrt/voiceai-assistant-ultra/releases/latest)
 
 ### Điểm mới
 - **Model Gemini linh hoạt:** nút *Kiểm tra model từ API* liệt kê mọi model key của bạn dùng được (đánh dấu MỚI/preview, nút Test). Chế độ *Linh hoạt* tự chọn model mới nhất và tự chuyển khi model bị ngừng / hết quota / quá tải.
