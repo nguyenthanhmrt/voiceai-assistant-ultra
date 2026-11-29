@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VoiceAI Assistant Ultra – Trợ lý giọng nói tiếng Việt cho Windows</title>
+  <meta name="description" content="Điều khiển và tự động hóa máy tính Windows bằng giọng nói tiếng Việt. Tauri + React + Google Gemini, giọng đọc CIT Voice Studio offline." />
+  <meta property="og:title" content="VoiceAI Assistant Ultra" />
+  <meta property="og:description" content="Trợ lý ảo điều khiển Windows bằng giọng nói tiếng Việt." />
+  <meta property="og:image" content="assets/app-icon.png" />
+  <link rel="icon" href="assets/app-icon.png" />
+  <style>
+    :root {
+      --bg: #070b1a; --card: rgba(255,255,255,.06); --line: rgba(255,255,255,.12);
+      --text: #e8ecff; --muted: #9aa3c7; --a: #7c8cff; --b: #39d3ff; --c: #b26bff;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: var(--text);
+      background: radial-gradient(1200px 600px at 10% -10%, #2a2f8a55, transparent 60%),
+                  radial-gradient(900px 500px at 100% 0%, #0b6d8f44, transparent 60%),
+                  radial-gradient(800px 600px at 50% 120%, #6a2bb044, transparent 60%), var(--bg);
+      min-height: 100vh; line-height: 1.6;
+    }
+    a { color: var(--b); text-decoration: none; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+    nav .brand { display: flex; gap: 10px; align-items: center; font-weight: 700; }
+    nav .brand img { width: 34px; height: 34px; border-radius: 9px; }
+    nav .links a { color: var(--muted); margin-left: 18px; font-size: 14px; }
+    nav .links a:hover { color: var(--text); }
+    .glass {
+      background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+      backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+      box-shadow: 0 10px 40px #0006, inset 0 1px 0 #ffffff1a;
+    }
+    .hero { display: grid; grid-template-columns: 1.2fr .8fr; gap: 40px; align-items: center; padding: 50px 0 40px; }
+    .hero h1 { font-size: clamp(32px, 5vw, 54px); line-height: 1.12; margin: 0 0 16px; letter-spacing: -.02em; }
+    .grad { background: linear-gradient(90deg, var(--a), var(--b), var(--c)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero p { color: var(--muted); font-size: 18px; margin: 0 0 26px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 14px; font-weight: 600;
+      border: 1px solid var(--line); color: var(--text); background: #ffffff10; transition: transform .15s, box-shadow .15s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px #0007; }
+    .btn.primary { background: linear-gradient(135deg, var(--a), var(--c)); border-color: transparent; }
+    .meta { margin-top: 14px; font-size: 13px; color: var(--muted); }
+    .hero-card { padding: 26px; text-align: center; }
+    .hero-card img { width: 160px; height: 160px; border-radius: 36px; box-shadow: 0 20px 60px #7c8cff55; }
+    .orb { margin: 22px auto 6px; width: 100%; height: 54px; display: flex; gap: 5px; align-items: center; justify-content: center; }
+    .orb span { width: 6px; border-radius: 6px; background: linear-gradient(var(--b), var(--c)); animation: wave 1.2s ease-in-out infinite; }
+    @keyframes wave { 0%,100% { height: 10px; } 50% { height: 48px; } }
+    .bubble { font-size: 14px; color: var(--muted); }
+    .bubble b { color: var(--text); }
+    section { padding: 40px 0; }
+    h2 { font-size: 30px; margin: 0 0 8px; }
+    .sub { color: var(--muted); margin: 0 0 26px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .feat { padding: 22px; }
+    .feat .ic { font-size: 28px; }
+    .feat h3 { margin: 8px 0 6px; font-size: 18px; }
+    .feat p { margin: 0; color: var(--muted); font-size: 14.5px; }
+    .cmds { display: flex; flex-wrap: wrap; gap: 10px; }
+    .cmd { padding: 9px 14px; border-radius: 999px; font-size: 14px; }
+    .steps { counter-reset: s; display: grid; gap: 14px; }
+    .step { padding: 18px 20px 18px 64px; position: relative; }
+    .step::before {
+      counter-increment: s; content: counter(s); position: absolute; left: 18px; top: 16px; width: 32px; height: 32px;
+      border-radius: 10px; display: grid; place-items: center; font-weight: 700; background: linear-gradient(135deg, var(--a), var(--c));
+    }
+    .step h3 { margin: 0 0 4px; font-size: 16px; }
+    .step p { margin: 0; color: var(--muted); font-size: 14.5px; }
+    code { background: #ffffff14; padding: 2px 7px; border-radius: 6px; font-size: 13px; }
+    .note { padding: 16px 20px; font-size: 14px; color: var(--muted); border-left: 3px solid var(--b); }
+    footer { padding: 30px 0 50px; color: var(--muted); font-size: 13px; text-align: center; }
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr 1fr; }
+      nav .links { display: none; }
+    }
+    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { .orb span { animation: none; height: 24px; } .btn { transition: none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <div class="brand"><img src="assets/app-icon.png" alt="" /> VoiceAI Assistant Ultra</div>
+      <div class="links">
+        <a href="#tinh-nang">Tính năng</a>
+        <a href="#cai-dat">Cài đặt</a>
+        <a href="#bao-mat">Bảo mật</a>
+        <a href="https://github.com/tiktoknguyenthanh952-svg/voiceai-assistant-ultra">GitHub</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div>
+        <h1>Điều khiển Windows <span class="grad">bằng giọng nói tiếng Việt</span></h1>
+        <p>Nói một câu, trợ lý tự mở ứng dụng, quản lý file, chỉnh âm lượng, nhìn màn hình và thao tác chuột – phím thay bạn. Chạy bằng Google Gemini, đọc trả lời bằng giọng Việt tự nhiên của CIT Voice Studio.</p>
+        <div class="btns">
+          <a class="btn primary" id="dl" href="https://github.com/tiktoknguyenthanh952-svg/voiceai-assistant-ultra/releases/latest/download/VoiceAI-Assistant-Ultra-Setup-x64.exe">⬇ Tải cho Windows</a>
+          <a class="btn" href="https://github.com/tiktoknguyenthanh952-svg/voiceai-assistant-ultra">⭐ Mã nguồn</a>
+        </div>
+        <div class="meta" id="meta">Windows 10/11 64-bit · Bộ cài ~2 MB · Miễn phí</div>
+      </div>
+      <div class="glass hero-card">
+        <img src="assets/app-icon.png" alt="Biểu tượng VoiceAI Assistant Ultra" />
+        <div class="orb" aria-hidden="true">
+          <span style="animation-delay:0s"></span><span style="animation-delay:.1s"></span><span style="animation-delay:.2s"></span>
+          <span style="animation-delay:.3s"></span><span style="animation-delay:.4s"></span><span style="animation-delay:.3s"></span>
+          <span style="animation-delay:.2s"></span><span style="animation-delay:.1s"></span><span style="animation-delay:0s"></span>
+        </div>
+        <div class="bubble">🎙️ <b>“Mở thư mục tải xuống và tạo file Word báo cáo”</b></div>
+      </div>
+    </header>
+
+    <section id="tinh-nang">
+      <h2>Tính năng</h2>
+      <p class="sub">Một trợ lý, ba lớp tự động hóa: gọi lệnh trực tiếp, vòng lặp nhìn màn hình, và kịch bản (workflow) hẹn giờ.</p>
+      <div class="grid">
+        <div class="glass feat"><div class="ic">🗣️</div><h3>Ra lệnh tiếng Việt</h3><p>Nhận dạng giọng nói vi-VN, hoặc gõ lệnh. Phím tắt <code>Ctrl + Alt + Space</code> để gọi trợ lý bất cứ lúc nào.</p></div>
+        <div class="glass feat"><div class="ic">👁️</div><h3>Nhìn & thao tác màn hình</h3><p>Chụp màn hình, tìm nút bấm, click, gõ phím, phím tắt – tối đa 8 bước tự động, dừng ngay bằng <code>Alt + X</code>.</p></div>
+        <div class="glass feat"><div class="ic">📁</div><h3>Quản lý file</h3><p>Tạo thư mục, file Word/Excel/PowerPoint/ZIP, đổi tên, sao chép, di chuyển, tìm kiếm. Xóa luôn vào Thùng rác.</p></div>
+        <div class="glass feat"><div class="ic">⚙️</div><h3>Điều khiển hệ thống</h3><p>Âm lượng, độ sáng, hình nền, Wi-Fi, Bluetooth, tắt/khởi động lại máy, GodMode và PowerShell an toàn.</p></div>
+        <div class="glass feat"><div class="ic">🎙️</div><h3>Giọng Việt tự nhiên</h3><p>Kết nối CIT Voice Studio (offline, 25 giọng Bắc – Trung – Nam), tự chạy ngầm, tự quay về giọng Windows khi cần.</p></div>
+        <div class="glass feat"><div class="ic">⚡</div><h3>Model linh hoạt</h3><p>Tự kiểm tra danh sách model Gemini trên API, chọn model mới nhất và tự chuyển khi model cũ bị ngừng hoặc hết quota.</p></div>
+        <div class="glass feat"><div class="ic">🔐</div><h3>Khóa bảo mật</h3><p>Câu mật khẩu/PIN băm SHA-256 kèm salt, kiểm tra hoàn toàn trên máy. Màn hình khóa khi khởi động Windows.</p></div>
+        <div class="glass feat"><div class="ic">🧾</div><h3>Auto-Fill an toàn</h3><p>Điền thông tin cá nhân vào form; Gemini chỉ thấy tên nhãn, giá trị thật không bao giờ rời khỏi máy.</p></div>
+        <div class="glass feat"><div class="ic">🎨</div><h3>Icon Studio & Workflow</h3><p>Tạo icon ứng dụng bằng AI, lưu chuỗi lệnh thành workflow và hẹn giờ chạy tự động.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Thử nói</h2>
+      <p class="sub">Vài câu lệnh mẫu:</p>
+      <div class="cmds">
+        <span class="glass cmd">“Tăng âm lượng lên 70%”</span>
+        <span class="glass cmd">“Đổi hình nền ngẫu nhiên”</span>
+        <span class="glass cmd">“Tạo thư mục Dự án trên màn hình nền”</span>
+        <span class="glass cmd">“Mở YouTube tìm nhạc lofi”</span>
+        <span class="glass cmd">“Tắt máy sau 30 phút”</span>
+        <span class="glass cmd">“Điền email của tôi vào ô này”</span>
+        <span class="glass cmd">“Khóa bảo mật”</span>
+      </div>
+    </section>
+
+    <section id="cai-dat">
+      <h2>Cài đặt</h2>
+      <p class="sub">Chỉ mất vài phút.</p>
+      <div class="steps">
+        <div class="glass step"><h3>Tải và chạy bộ cài</h3><p>Bấm <b>Tải cho Windows</b> ở trên, chạy file <code>.exe</code>. Nếu Windows SmartScreen cảnh báo (ứng dụng chưa ký số), chọn <b>More info → Run anyway</b>.</p></div>
+        <div class="glass step"><h3>Nhập Gemini API key</h3><p>Lấy key miễn phí tại <a href="https://aistudio.google.com/apikey">aistudio.google.com/apikey</a>, mở tab <b>⚙️ Cài đặt</b> và dán vào. Bấm <b>🔄 Kiểm tra model từ API</b> để chọn model.</p></div>
+        <div class="glass step"><h3>(Tùy chọn) Giọng đọc CIT Voice Studio</h3><p>Cài <a href="https://github.com/Cuongyd196/cit-voice-studio">CIT Voice Studio</a> để có giọng Việt tự nhiên chạy offline. VoiceAI tự kết nối qua <code>http://127.0.0.1:8001</code>. Không có CIT thì dùng giọng Windows.</p></div>
+        <div class="glass step"><h3>Bắt đầu nói</h3><p>Bấm nút micro hoặc nhấn <code>Ctrl + Alt + Space</code> và ra lệnh.</p></div>
+      </div>
+    </section>
+
+    <section id="bao-mat">
+      <h2>Bảo mật & quyền riêng tư</h2>
+      <div class="glass note">
+        API key và dữ liệu cài đặt chỉ lưu trên máy bạn. Lệnh PowerShell nguy hiểm (format, diskpart, tải và chạy mã từ xa…) bị chặn; thao tác nguy hiểm luôn hỏi xác nhận. Thư mục hệ thống được bảo vệ. Màn hình khóa của VoiceAI <b>không thay thế</b> màn hình đăng nhập Windows.
+      </div>
+    </section>
+
+    <footer>
+      VoiceAI Assistant Ultra · Tauri v2 · React · Google Gemini ·
+      <a href="https://github.com/tiktoknguyenthanh952-svg/voiceai-assistant-ultra/releases">Các phiên bản</a>
+    </footer>
+  </div>
+  <script>
+    // Hiện phiên bản mới nhất từ GitHub Releases
+    fetch("https://api.github.com/repos/tiktoknguyenthanh952-svg/voiceai-assistant-ultra/releases/latest")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!j) return;
+        const a = (j.assets || []).find((x) => /\.exe$/i.test(x.name));
+        if (a) document.getElementById("dl").href = a.browser_download_url;
+        const mb = a ? ` · Bộ cài ${(a.size / 1048576).toFixed(1)} MB` : "";
+        document.getElementById("meta").textContent = `Phiên bản ${j.tag_name} · Windows 10/11 64-bit${mb} · Miễn phí`;
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>

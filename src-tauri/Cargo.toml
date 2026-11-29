@@ -1,0 +1,37 @@
+[package]
+name = "voiceai-assistant-ultra"
+version = "1.0.0"
+description = "VoiceAI Assistant Ultra - Tro ly ao dieu khien Windows bang giong noi tieng Viet"
+authors = ["VoiceAI"]
+edition = "2021"
+
+[lib]
+name = "voiceai_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-autostart = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+enigo = "0.2"
+xcap = "0.0.14"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+base64 = "0.22"
+dirs = "5"
+trash = "5"
+reqwest = { version = "0.12", features = ["json"] }
+zip = { version = "2.2", default-features = false, features = ["deflate"] }
+is_elevated = "0.1"
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
